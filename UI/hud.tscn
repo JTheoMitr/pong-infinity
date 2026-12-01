@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://bcfu1lpreepam"]
+[gd_scene load_steps=19 format=3 uid="uid://bcfu1lpreepam"]
 
 [ext_resource type="Script" uid="uid://bgbsjyder8qor" path="res://UI/hud.gd" id="1_37p78"]
 [ext_resource type="FontFile" uid="uid://cg1m57s02fmql" path="res://Assets/Fonts/PixelTandysoft-0rJG.ttf" id="2_bytes"]
@@ -51,6 +51,30 @@ animations = [{
 "name": &"default",
 "speed": 2.0
 }]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1ui3w"]
+bg_color = Color(0.10561416, 0.10561418, 0.1056141, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.6039216, 0.19607843, 0.8509804, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0j753"]
+bg_color = Color(0.099985994, 0.09998601, 0.099985965, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.22745098, 0.8, 0.23921569, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bytes"]
 bg_color = Color(0.03137255, 0.03137255, 0.03137255, 0.84313726)
@@ -164,10 +188,21 @@ offset_right = 576.0
 offset_bottom = 74.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_colors/font_color = Color(0.9490196, 1, 0.1764706, 1)
 theme_override_fonts/font = ExtResource("2_bytes")
-theme_override_font_sizes/font_size = 27
+theme_override_font_sizes/font_size = 30
 text = "PAUSED"
 horizontal_alignment = 1
+
+[node name="ColorRect" type="ColorRect" parent="PauseLabel"]
+z_index = -1
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 0
+offset_left = -14.0
+offset_top = -390.0
+offset_right = 1159.0
+offset_bottom = 293.0
+color = Color(0.003921569, 0.003921569, 0.003921569, 0.74509805)
 
 [node name="ResumeButton" type="Button" parent="PauseLabel"]
 layout_mode = 0
@@ -176,6 +211,8 @@ offset_top = 60.0
 offset_right = 617.0
 offset_bottom = 90.0
 theme_override_fonts/font = ExtResource("2_bytes")
+theme_override_styles/normal = SubResource("StyleBoxFlat_1ui3w")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_0j753")
 text = "Resume"
 
 [node name="QuitButton" type="Button" parent="PauseLabel"]
@@ -185,6 +222,8 @@ offset_top = 100.0
 offset_right = 617.0
 offset_bottom = 130.0
 theme_override_fonts/font = ExtResource("2_bytes")
+theme_override_styles/normal = SubResource("StyleBoxFlat_1ui3w")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_0j753")
 text = "Quit
 "
 
@@ -195,6 +234,8 @@ offset_top = 140.0
 offset_right = 617.0
 offset_bottom = 170.0
 theme_override_fonts/font = ExtResource("2_bytes")
+theme_override_styles/normal = SubResource("StyleBoxFlat_1ui3w")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_0j753")
 text = "Music: On
 "
 
@@ -205,6 +246,8 @@ offset_top = 180.0
 offset_right = 640.0
 offset_bottom = 210.0
 theme_override_fonts/font = ExtResource("2_bytes")
+theme_override_styles/normal = SubResource("StyleBoxFlat_1ui3w")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_0j753")
 text = "Laser Sight: On
 "
 

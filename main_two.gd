@@ -20,7 +20,7 @@ const points_50 = preload("res://Buffs/point_pop_up_50.tscn")
 const points_250 = preload("res://Buffs/point_pop_up_250.tscn")
 const points_500 = preload("res://Buffs/point_pop_up_500.tscn")
 
-const DEFAULT_BALL_SPEED: float = 350.0
+const DEFAULT_BALL_SPEED: float = 450.0
 
 @onready var ball: CharacterBody2D = $Ball
 @onready var paddle_left: StaticBody2D = $PaddleLeft

@@ -85,6 +85,8 @@ uniform vec4 neon_magenta : source_color = vec4(1.0, 0.08, 0.55, 1.0);
 
 uniform float neon_intensity : hint_range(0.0, 1.0) = 0.45;
 uniform float neon_chance : hint_range(0.0, 1.0) = 0.45;
+uniform float neon_fade_speed : hint_range(0.0, 5.0, 0.05) = 0.8;
+uniform float neon_min_brightness : hint_range(0.0, 1.0, 0.05) = 0.15;
 
 uniform float antenna_chance : hint_range(0.0, 1.0) = 0.40;
 uniform float antenna_brightness : hint_range(0.0, 1.0) = 0.65;
@@ -499,7 +501,7 @@ vec3 draw_city_layer(
 			seed + vec2(31.0, 41.0)
 		);
 
-		if (neon_roll < neon_chance) {
+		if (is_pyramid) {
 
 			vec3 neon_color = mix(
 				neon_cyan.rgb,
@@ -510,55 +512,39 @@ vec3 draw_city_layer(
 				)
 			);
 
-			float neon_mask = 0.0;
+			// Neon lights along both sloping pyramid edges.
+			float pyramid_depth = clamp(
+				(uv.y - building_top)
+				/ max(building_height, 0.001),
+				0.0,
+				1.0
+			);
 
-			if (is_pyramid) {
+			float edge_position = pyramid_depth
+				* building_width * 0.5;
 
-				float pyramid_depth = clamp(
-					(uv.y - building_top)
-					/ max(building_height, 0.001),
-					0.0,
-					1.0
-				);
+			// Position the neon just inside the pyramid edge.
+			edge_position = max(edge_position - 0.012, 0.0);
 
-				float edge_position = pyramid_depth
-					* building_width * 0.43;
+			float neon_mask = 1.0 - smoothstep(
+				0.008,
+				0.025,
+				abs(x_distance - edge_position)
+			);
 
-				neon_mask = 1.0 - smoothstep(
-					0.006,
-					0.018,
-					abs(x_distance - edge_position)
-				);
+			// Smooth asynchronous neon fading.
+			float fade_phase = hash(
+				seed + vec2(17.0, 83.0)
+			) * 6.2831853;
 
-			} else {
-
-				float strip_position = building_width * 0.38;
-
-				neon_mask = 1.0 - smoothstep(
-					0.006,
-					0.018,
-					abs(x_distance - strip_position)
-				);
-
-				neon_mask *= step(
-					building_top + 0.04,
-					uv.y
-				);
-			}
-
-			// Occasional asynchronous flickering.
-			float flicker_time = floor(
-				time * 3.0
-				+ hash(seed) * 100.0
+			float fade_wave = 0.5 + 0.5 * sin(
+				time * neon_fade_speed + fade_phase
 			);
 
 			float flicker = mix(
-				0.45,
+				neon_min_brightness,
 				1.0,
-				step(
-					0.06,
-					hash(seed + vec2(flicker_time, 8.0))
-				)
+				fade_wave
 			);
 
 			structure_color += neon_color
@@ -967,7 +953,7 @@ void fragment() {
 		color,
 		time
 	);
-	
+
 	// --------------------------------------
 	// Passing helicopter
 	// --------------------------------------

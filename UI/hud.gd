@@ -121,7 +121,7 @@ func show_score() -> void:
 	#var neurobits = SaveManager.neurobits
 	nb_label.visible = true
 	#nb_label.text = "You now have " + str(neurobits) + " neurobits \nSpend them in Neon Alley"
-	nb_label.text = "Nicely Done"
+	nb_label.text = " Nicely Done"
 func hide_score() -> void:
 	score_label.visible = false
 	nb_label.visible = false

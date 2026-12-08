@@ -7,12 +7,29 @@ shader = ExtResource("1_54uxe")
 shader_parameter/cycle_duration = 120.0
 shader_parameter/cloud_speed = 0.010000000475
 shader_parameter/cloud_opacity = 0.35
-shader_parameter/day_top = Color(0.08, 0.43, 0.83, 1)
-shader_parameter/day_bottom = Color(0.42, 0.76, 0.95, 1)
+shader_parameter/celestial_x = 0.5
+shader_parameter/celestial_highest_y = 0.25
+shader_parameter/celestial_horizon_y = 1.28
+shader_parameter/sun_radius = 0.26
+shader_parameter/moon_radius = 0.26
+shader_parameter/sun_color = Color(0.9, 0.3, 0.22, 1)
+shader_parameter/moon_color = Color(0.82, 0.87, 1, 1)
+shader_parameter/day_top = Color(0.078431375, 0.3529412, 0.30980393, 1)
+shader_parameter/day_bottom = Color(0.41960785, 0.5294118, 0.38039216, 1)
 shader_parameter/sunset_top = Color(0.4, 0.26, 0.65, 1)
 shader_parameter/sunset_bottom = Color(0.98, 0.43, 0.55, 1)
 shader_parameter/night_top = Color(0.035, 0.018, 0.12, 1)
 shader_parameter/night_bottom = Color(0.19, 0.08, 0.32, 1)
+shader_parameter/moon_crater_color = Color(0.38, 0.43, 0.58, 1)
+shader_parameter/moon_crater_intensity = 0.2
+shader_parameter/moon_crater_scale = 1.0
+shader_parameter/moon_crater_rim_strength = 0.15
+shader_parameter/sun_wave_color = Color(0.55, 0.08, 0.12, 1)
+shader_parameter/sun_wave_count = 8.0
+shader_parameter/sun_wave_speed = 0.4
+shader_parameter/sun_wave_intensity = 0.3
+shader_parameter/sun_wave_distortion = 0.025
+shader_parameter/sun_wave_width = 0.22
 
 [node name="Sunset" type="Node2D"]
 

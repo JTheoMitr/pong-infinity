@@ -25,7 +25,7 @@ uniform float shooting_star_max_duration : hint_range(0.1, 5.0) = 1.5;
 uniform float shooting_star_min_length : hint_range(0.01, 0.5) = 0.08;
 uniform float shooting_star_max_length : hint_range(0.01, 0.5) = 0.20;
 
-uniform float shooting_star_size : hint_range(0.001, 0.02, 0.001) = 0.003;
+uniform float shooting_star_size : hint_range(0.001, 0.02, 0.001) = 0.004;
 uniform float shooting_star_brightness : hint_range(0.0, 2.0) = 0.85;
 uniform float shooting_star_glow : hint_range(0.0, 1.0) = 0.25;
 
@@ -45,7 +45,7 @@ uniform float black_hole_min_duration : hint_range(1.0, 30.0) = 8.0;
 uniform float black_hole_max_duration : hint_range(1.0, 30.0) = 12.0;
 
 uniform float black_hole_min_size : hint_range(0.01, 0.2) = 0.035;
-uniform float black_hole_max_size : hint_range(0.01, 0.2) = 0.075;
+uniform float black_hole_max_size : hint_range(0.01, 0.2) = 0.085;
 
 uniform float black_hole_core_ratio : hint_range(0.05, 0.5) = 0.20;
 
@@ -60,6 +60,30 @@ uniform float black_hole_brightness : hint_range(0.0, 2.0) = 0.70;
 uniform float black_hole_glow : hint_range(0.0, 1.0) = 0.15;
 
 uniform float black_hole_fade_time : hint_range(0.1, 5.0) = 2.0;
+
+// ==========================================
+// BLACK HOLE GRAVITATIONAL STAR CAPTURE
+// ==========================================
+
+uniform vec4 captured_star_color : source_color = vec4(0.85, 0.93, 1.0, 1.0);
+
+uniform int captured_star_count : hint_range(0, 16, 1) = 8;
+
+uniform float captured_star_min_distance : hint_range(1.0, 4.0) = 1.5;
+uniform float captured_star_max_distance : hint_range(1.0, 5.0) = 2.8;
+
+uniform float captured_star_min_duration : hint_range(1.0, 15.0) = 4.0;
+uniform float captured_star_max_duration : hint_range(1.0, 15.0) = 8.0;
+
+uniform float captured_star_size : hint_range(0.0005, 0.01, 0.0005) = 0.0025;
+uniform float captured_star_brightness : hint_range(0.0, 2.0) = 0.75;
+
+uniform float captured_star_spiral_turns : hint_range(0.0, 3.0) = 1.0;
+uniform float captured_star_acceleration : hint_range(1.0, 4.0) = 1.8;
+
+uniform float captured_star_trail_intensity : hint_range(0.0, 1.0) = 0.20;
+uniform float captured_star_trail_length : hint_range(0.0, 0.15) = 0.035;
+
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 345.45));
@@ -368,6 +392,278 @@ vec3 draw_shooting_star(vec2 uv, float time) {
 // BLACK HOLE / VORTEX ANIMATION
 // ==========================================
 
+// ==========================================
+// CAPTURED STAR SPIRAL MOVEMENT
+// ==========================================
+
+vec2 captured_star_position(
+    float progress,
+    float start_radius,
+    float core_radius,
+    float start_angle,
+    float direction
+) {
+    float accelerated_progress = pow(
+        clamp(progress, 0.0, 1.0),
+        captured_star_acceleration
+    );
+
+    // Gradually accelerate toward the core.
+    float orbit_radius = mix(
+        start_radius,
+        core_radius * 0.5,
+        accelerated_progress
+    );
+
+    // Spiral in the black hole's rotation direction.
+    float angle = start_angle
+        + accelerated_progress
+        * captured_star_spiral_turns
+        * 6.2831853
+        * direction;
+
+    return vec2(
+        cos(angle),
+        sin(angle)
+    ) * orbit_radius;
+}
+
+// ==========================================
+// GRAVITATIONAL STAR CAPTURE
+// ==========================================
+
+vec3 draw_captured_stars(
+    vec2 p,
+    float radius,
+    float core_ratio,
+    float active_time,
+    float direction,
+    vec2 seed
+) {
+    vec3 captured_light = vec3(0.0);
+
+    float core_radius = radius * core_ratio;
+
+    // No captured stars inside the black core.
+    if (length(p) <= core_radius) {
+        return captured_light;
+    }
+
+    for (int i = 0; i < 16; i++) {
+
+        if (i >= captured_star_count) {
+            break;
+        }
+
+        vec2 star_seed = seed + vec2(
+            float(i) * 37.13,
+            float(i) * 71.29
+        );
+
+        // Random duration for each star.
+        float duration = mix(
+            captured_star_min_duration,
+            captured_star_max_duration,
+            hash21(star_seed + vec2(13.0, 31.0))
+        );
+
+        duration = max(duration, 0.1);
+
+        // Stagger the stars throughout the event.
+        float phase_offset = hash21(
+            star_seed + vec2(23.0, 47.0)
+        );
+
+        float star_time =
+            active_time / duration + phase_offset;
+
+        float star_cycle = floor(star_time);
+        float progress = fract(star_time);
+
+        // Randomize each new captured star.
+        vec2 cycle_seed = star_seed + vec2(
+            star_cycle * 17.0,
+            star_cycle * 29.0
+        );
+
+        // Random starting distance.
+        float start_radius = radius * mix(
+            captured_star_min_distance,
+            captured_star_max_distance,
+            hash21(cycle_seed + vec2(17.0, 43.0))
+        );
+
+        // Random starting angle.
+        float start_angle = hash21(
+            cycle_seed + vec2(33.0, 61.0)
+        ) * 6.2831853;
+
+        // Current star position.
+        vec2 head_position = captured_star_position(
+            progress,
+            start_radius,
+            core_radius,
+            start_angle,
+            direction
+        );
+
+        // Previous position for the luminous trail.
+        float previous_progress = max(
+            progress - captured_star_trail_length,
+            0.0
+        );
+
+        vec2 tail_position = captured_star_position(
+            previous_progress,
+            start_radius,
+            core_radius,
+            start_angle,
+            direction
+        );
+
+        // Randomized star size.
+        float star_size = captured_star_size * mix(
+            0.65,
+            1.35,
+            hash21(cycle_seed + vec2(37.0, 91.0))
+        );
+
+        // Shrink as the star approaches the core.
+        star_size *= mix(
+            1.0,
+            0.35,
+            progress
+        );
+
+        star_size = max(star_size, 0.0001);
+
+        // --------------------------------------
+        // Performance bounds
+        // --------------------------------------
+
+        vec2 bounds_min = min(
+            head_position,
+            tail_position
+        ) - vec2(star_size * 4.0);
+
+        vec2 bounds_max = max(
+            head_position,
+            tail_position
+        ) + vec2(star_size * 4.0);
+
+        if (
+            p.x < bounds_min.x ||
+            p.x > bounds_max.x ||
+            p.y < bounds_min.y ||
+            p.y > bounds_max.y
+        ) {
+            continue;
+        }
+
+        // --------------------------------------
+        // Luminous star head
+        // --------------------------------------
+
+        float head_distance = length(
+            p - head_position
+        );
+
+        float head = 1.0 - smoothstep(
+            star_size * 0.25,
+            star_size,
+            head_distance
+        );
+
+        float glow = exp(
+            -head_distance / star_size
+        ) * (
+            1.0 - smoothstep(
+                star_size * 2.0,
+                star_size * 4.0,
+                head_distance
+            )
+        );
+
+        // --------------------------------------
+        // Subtle trailing streak
+        // --------------------------------------
+
+        vec2 trail_vector =
+            head_position - tail_position;
+
+        float trail_projection = clamp(
+            dot(
+                p - tail_position,
+                trail_vector
+            ) / max(
+                dot(trail_vector, trail_vector),
+                0.00000001
+            ),
+            0.0,
+            1.0
+        );
+
+        vec2 closest_point = tail_position
+            + trail_vector * trail_projection;
+
+        float trail_distance = length(
+            p - closest_point
+        );
+
+        float trail_width = star_size * mix(
+            0.10,
+            0.65,
+            trail_projection
+        );
+
+        float trail = 1.0 - smoothstep(
+            0.0,
+            trail_width,
+            trail_distance
+        );
+
+        trail *= pow(
+            trail_projection,
+            1.5
+        );
+
+        // --------------------------------------
+        // Appearance and absorption
+        // --------------------------------------
+
+        float fade_in = smoothstep(
+            0.0,
+            0.12,
+            progress
+        );
+
+        float fade_out = 1.0 - smoothstep(
+            0.85,
+            1.0,
+            progress
+        );
+
+        // Fade as the star enters the black core.
+        float core_visibility = smoothstep(
+            core_radius,
+            core_radius + star_size * 3.0,
+            length(head_position)
+        );
+
+        float visibility =
+            fade_in * fade_out * core_visibility;
+
+        // Combine the head, glow and trail.
+        captured_light += captured_star_color.rgb * (
+            head
+            + glow * 0.25
+            + trail * captured_star_trail_intensity
+        ) * captured_star_brightness * visibility;
+    }
+
+    return captured_light;
+}
+
 vec3 draw_black_hole(
 	vec2 uv,
 	vec3 background,
@@ -496,20 +792,50 @@ vec3 draw_black_hole(
 
 	float distance_to_center = length(p);
 
-	// Performance optimization:
-	// Skip pixels outside the vortex area.
+	float core_ratio = clamp(
+	    black_hole_core_ratio,
+	    0.05,
+	    0.5
+	);
+
+	// Calculate the gravitational capture area.
+	float capture_range = radius * max(
+	    captured_star_min_distance,
+	    captured_star_max_distance
+	) + captured_star_size * 6.0;
+
+	// Skip pixels outside both effects.
+	float effect_range = max(
+	    radius * 1.35,
+	    capture_range
+	);
+
+	if (distance_to_center > effect_range) {
+	    return background;
+	}
+
+	// Render stars being pulled into the black hole.
+	if (
+	    captured_star_count > 0 &&
+	    distance_to_center <= capture_range
+	) {
+	    background += draw_captured_stars(
+	        p,
+	        radius,
+	        core_ratio,
+	        active_time,
+	        direction,
+	        seed
+	    ) * visibility;
+	}
+
+	// Preserve the original vortex rendering boundary.
 	if (distance_to_center > radius * 1.35) {
-		return background;
+	    return background;
 	}
 
 	float normalized_radius =
-		distance_to_center / radius;
-
-	float core_ratio = clamp(
-		black_hole_core_ratio,
-		0.05,
-		0.5
-	);
+	    distance_to_center / radius;
 
 	// --------------------------------------
 	// Rotating spiral arms

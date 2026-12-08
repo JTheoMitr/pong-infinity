@@ -14,11 +14,11 @@ uniform float celestial_horizon_y : hint_range(1.0, 2.0) = 1.28;
 uniform float sun_radius : hint_range(0.01, 0.9) = 0.26;
 uniform float moon_radius : hint_range(0.01, 0.9) = 0.26;
 
-uniform vec4 sun_color : source_color = vec4(1.0, 0.84, 0.42, 1.0);
+uniform vec4 sun_color : source_color = vec4(0.90, 0.30, 0.22, 1.0);
 uniform vec4 moon_color : source_color = vec4(0.82, 0.87, 1.0, 1.0);
 
-uniform vec4 day_top : source_color = vec4(0.08, 0.43, 0.83, 1.0);
-uniform vec4 day_bottom : source_color = vec4(0.42, 0.76, 0.95, 1.0);
+uniform vec4 day_top : source_color = vec4(0.13, 0.16, 0.08, 1.0);
+uniform vec4 day_bottom : source_color = vec4(0.34, 0.38, 0.23, 1.0);
 
 uniform vec4 sunset_top : source_color = vec4(0.40, 0.26, 0.65, 1.0);
 uniform vec4 sunset_bottom : source_color = vec4(0.98, 0.43, 0.55, 1.0);
@@ -40,11 +40,10 @@ uniform float moon_crater_rim_strength : hint_range(0.0, 1.0) = 0.15;
 // SUN SURFACE SETTINGS
 // ==========================================
 
-uniform vec4 sun_wave_color : source_color = vec4(0.95, 0.38, 0.08, 1.0);
-
+uniform vec4 sun_wave_color : source_color = vec4(0.55, 0.08, 0.12, 1.0);
 uniform float sun_wave_count : hint_range(1.0, 20.0, 1.0) = 8.0;
 uniform float sun_wave_speed : hint_range(0.0, 3.0, 0.05) = 0.4;
-uniform float sun_wave_intensity : hint_range(0.0, 1.0) = 0.20;
+uniform float sun_wave_intensity : hint_range(0.0, 1.0) = 0.30;
 uniform float sun_wave_distortion : hint_range(0.0, 0.15, 0.005) = 0.025;
 uniform float sun_wave_width : hint_range(0.01, 0.5) = 0.22;
 
